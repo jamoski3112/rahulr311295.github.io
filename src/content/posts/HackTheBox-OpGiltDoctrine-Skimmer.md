@@ -50,23 +50,11 @@ SSH, a PostgreSQL server exposed straight to the network on 5432, and something 
 
 # Enumerating the API on 8443
 
-Hitting any of the real endpoints without a token gives a 403:
-
-```console
-┌──(kali㉿kali)-[~/htb/skimmer]
-└─$ curl -s -i http://10.129.248.86:8443/api/v1/terminals
-HTTP/1.1 403
-Vary: Origin
-Vary: Access-Control-Request-Method
-Vary: Access-Control-Request-Headers
-Content-Type: text/html;charset=UTF-8
-```
-
-In the browser it's the standard Spring Boot Whitelabel error page:
+nmap only told us 8443 speaks HTTP. Browsing to it returns a Spring Boot Whitelabel error page with status 403 - the app is up, but everything is behind Spring Security:
 
 ![](/assets/images/htb-opgiltdoctrine-skimmer/02_forbidden_403.png)
 
-Everything answers with JSON and a Spring Security 403, and the error page is Spring Boot's own - so this is a Spring Boot app. The usual first move there is to look for exposed actuator endpoints, so I fuzzed with the Spring Boot wordlist and two came back open:
+A service that answers 403 everywhere with a Spring Boot error page is, well, Spring Boot. The usual first move there is to look for exposed actuator endpoints, so I fuzzed with the Spring Boot wordlist and two came back open:
 
 ```console
 ┌──(kali㉿kali)-[~/htb/skimmer]
@@ -133,6 +121,18 @@ logout                  [Status: 302, Size: 0, Words: 1, Lines: 1, Duration: 180
 ```
 
 # Foothold - terminal token and BFLA
+
+Now that the route table has given us real endpoints, trying one without a token confirms they're all locked - for example `/api/v1/terminals`:
+
+```console
+┌──(kali㉿kali)-[~/htb/skimmer]
+└─$ curl -s -i http://10.129.248.86:8443/api/v1/terminals
+HTTP/1.1 403
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: text/html;charset=UTF-8
+```
 
 The only creds we start with are the payment kiosk's provisioning login, terminal `WBK-0042` / `WBK0042!prov`. `POST /api/v1/auth` trades them for a JWT:
 
