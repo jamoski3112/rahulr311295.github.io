@@ -228,15 +228,47 @@ operator@pgw-monitor-01:~$ timeout 45 tcpdump -i any -s0 -w /tmp/cap.pcap 'tcp p
 45 packets captured
 ```
 
-Sending frames from inside the container is a few lines - one connection, one frame, read the reply. This lives at `/tmp/relay_send.py`:
+Sending frames from inside the container is a few lines - one connection per frame, read the length-prefixed reply back. This lives at `/tmp/relay_send.py`:
 
 ```python
-import socket, sys
+import binascii, socket, sys
 
-s = socket.create_connection(("127.0.0.1", 5000), timeout=10)
-s.settimeout(6)
-s.sendall(bytes.fromhex(sys.argv[1]))
-print(s.recv(4096).hex())
+RELAY = ("127.0.0.1", 5000)
+
+def send(frame, wait=4.0):
+    s = socket.create_connection(RELAY, timeout=10)
+    s.settimeout(wait)
+    out = b""
+    try:
+        s.sendall(frame)
+        while True:
+            try:
+                chunk = s.recv(8192)
+            except socket.timeout:
+                break
+            if not chunk:
+                break
+            out += chunk
+            if len(out) >= 2 and len(out) >= 2 + int.from_bytes(out[:2], "big"):
+                break    # got the whole length-prefixed frame
+        return out
+    finally:
+        s.close()
+
+def dump(tag, data):
+    print(f"[{tag}] {len(data)} bytes")
+    print("  hex : " + data.hex())
+    print("  ascii: " + "".join(chr(b) if 32 <= b < 127 else "." for b in data))
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    wait = 4.0
+    if args and args[0] == "--wait":
+        wait, args = float(args[1]), args[2:]
+    for arg in args:
+        frame = binascii.unhexlify(arg)
+        dump("req", frame)
+        dump("resp", send(frame, wait))
 ```
 
 The legit gateway submits a transaction every 10-15 seconds and the relay pipes the bytes through unchanged, so the capture contains real, approved, MAC'd `0200`s. Pulling the pcap back and reading the ASCII frames gives a complete, known-good template:
