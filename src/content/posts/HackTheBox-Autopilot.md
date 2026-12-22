@@ -1,9 +1,9 @@
 ---
 title: "HackTheBox - Autopilot"
 description: "Writeup pending - this machine hasn't retired on HackTheBox yet."
-date: 2026-12-22
+date: 2026-10-19
 slug: HackTheBox-Autopilot
-teaser: /assets/images/hackthebox.webp
+teaser: /assets/images/htb-autopilot/icon.png
 categories:
   - hackthebox
 tags:
@@ -12,7 +12,7 @@ htb:
   machine: "Autopilot"
   os: "Windows"
   difficulty: Insane
-  icon: /assets/images/hackthebox.webp
+  icon: /assets/images/htb-autopilot/icon.png
 ---
 <div class="notice notice--info">
   <strong>This is an active box on HackTheBox.</strong> Writeup will be published once the box is retired.

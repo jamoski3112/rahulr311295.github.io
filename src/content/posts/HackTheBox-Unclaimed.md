@@ -1,7 +1,7 @@
 ---
 title: "HackTheBox - Unclaimed"
 description: "Writeup pending - this machine hasn't retired on HackTheBox yet."
-date: 2026-12-22
+date: 2026-11-10
 slug: HackTheBox-Unclaimed
 teaser: /assets/images/htb-unclaimed/icon.png
 categories:

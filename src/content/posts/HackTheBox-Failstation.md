@@ -1,7 +1,7 @@
 ---
 title: "HackTheBox - Failstation"
 description: "Writeup pending - this machine hasn't retired on HackTheBox yet."
-date: 2026-12-22
+date: 2026-12-21
 slug: HackTheBox-Failstation
 teaser: /assets/images/htb-failstation/icon.png
 categories:
