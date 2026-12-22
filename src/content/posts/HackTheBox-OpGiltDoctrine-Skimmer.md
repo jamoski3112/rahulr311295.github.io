@@ -134,7 +134,15 @@ Vary: Access-Control-Request-Headers
 Content-Type: text/html;charset=UTF-8
 ```
 
-The only creds we start with are the payment kiosk's provisioning login, terminal `WBK-0042` / `WBK0042!prov`. `POST /api/v1/auth` trades them for a JWT:
+HTB hands us a starting credential on the machine page - framed as loot recovered from the compromised payment kiosks:
+
+> The loot collected from the compromised payment kiosks included the following terminal credentials.
+>
+> ```json
+> {"terminalId":"WBK-0042","password":"WBK0042!prov"}
+> ```
+
+`POST /api/v1/auth` trades that terminal login for a JWT:
 
 ```console
 ┌──(kali㉿kali)-[~/htb/skimmer]
